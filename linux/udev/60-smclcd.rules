@@ -1,0 +1,19 @@
+# udev rule for the Supermicro USB LCD (USB 15d9:1133) and LCDproc's
+# smclcd driver (Linux; the FreeBSD/pfSense equivalent is the devd rule).
+#
+# LCDd opens the panel as root and then drops to an unprivileged user (nobody
+# by default). When the panel is unplugged and plugged in again, or was not
+# connected when LCDd started, that user must be able to open it. This gives
+# the LCDd user read/write access to this one device (owner, mode 0600). With
+# that access the driver detaches the kernel HID driver itself; no helper is
+# needed on Linux. No other USB device is touched.
+#
+# Install (as root):
+#   install -m 644 60-smclcd.rules /etc/udev/rules.d/
+#   udevadm control --reload && udevadm trigger --subsystem-match=usb --attr-match=idVendor=15d9
+#
+# If LCDd runs as another user (User= in LCDd.conf), change OWNER below.
+#
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="15d9", ATTR{idProduct}=="1133", OWNER="nobody", MODE="0600"

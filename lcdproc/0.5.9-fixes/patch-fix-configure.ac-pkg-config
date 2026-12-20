@@ -1,0 +1,13 @@
+--- configure.ac.orig
++++ configure.ac
+@@ -4,6 +4,10 @@
+ AC_INIT([lcdproc], [0.5.9], [https://github.com/lcdproc/lcdproc/issues/])
+ AC_CONFIG_SRCDIR([clients/lcdproc/batt.c])
+ AM_INIT_AUTOMAKE
++dnl Locate pkg-config here, unconditionally: otherwise PKG_PROG_PKG_CONFIG is
++dnl expanded inside the first PKG_CHECK_MODULES (the optional libusb-0.1 check),
++dnl and --disable-libusb leaves every later pkg-config check without it.
++ifdef([PKG_PROG_PKG_CONFIG], [PKG_PROG_PKG_CONFIG])
+ 
+ AC_CONFIG_HEADERS(config.h)
+ 

@@ -1,0 +1,7 @@
+# Build output
+/firmware/build/
+/firmware/build-dev/
+/firmware/build-test/
+/smclcd-dfu
+*.o
+*.so

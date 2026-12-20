@@ -1,0 +1,35 @@
+--- server/drivers/Makefile.am.orig
++++ server/drivers/Makefile.am
+@@ -23,7 +23,7 @@
+ 
+ lcdexecbindir = $(pkglibdir)
+ lcdexecbin_PROGRAMS = @DRIVERS@
+-EXTRA_PROGRAMS = bayrad CFontz CFontzPacket curses CwLnx debug ea65 EyeboxOne futaba g15 glcd glcdlib glk hd44780 i2500vfd icp_a106 imon imonlcd IOWarrior irman irtrans joy lb216 lcdm001 lcterm linux_input lirc lis MD8800 mdm166a ms6931 mtc_s16209x MtxOrb mx5000 NoritakeVFD Olimex_MOD_LCD1x9 picolcd pyramid rawserial sdeclcd sed1330 sed1520 serialPOS serialVFD shuttleVFD sli stv5730 SureElec svga t6963 text tyan ula200 vlsys_m428 xosd yard2LCD
++EXTRA_PROGRAMS = bayrad CFontz CFontzPacket curses CwLnx debug ea65 EyeboxOne futaba g15 glcd glcdlib glk hd44780 i2500vfd icp_a106 imon imonlcd IOWarrior irman irtrans joy lb216 lcdm001 lcterm linux_input lirc lis MD8800 mdm166a ms6931 mtc_s16209x MtxOrb mx5000 NoritakeVFD Olimex_MOD_LCD1x9 picolcd pyramid rawserial sdeclcd sed1330 sed1520 serialPOS serialVFD shuttleVFD sli smclcd stv5730 SureElec svga t6963 text tyan ula200 vlsys_m428 xosd yard2LCD
+ noinst_LIBRARIES = libLCD.a libbignum.a
+ 
+ futaba_CFLAGS =      @LIBUSB_CFLAGS@ @LIBUSB_1_0_CFLAGS@ $(AM_CFLAGS)
+@@ -35,6 +35,7 @@
+ lis_CFLAGS =         @LIBFTDI_CFLAGS@ $(AM_CFLAGS)
+ mdm166a_CFLAGS =     @LIBHID_CFLAGS@ $(AM_CFLAGS)
+ picolcd_CFLAGS =     @LIBUSB_CFLAGS@ @LIBUSB_1_0_CFLAGS@ $(AM_CFLAGS)
++smclcd_CFLAGS =  @LIBUSB_1_0_CFLAGS@ $(AM_CFLAGS)
+ shuttleVFD_CFLAGS =  @LIBUSB_CFLAGS@ $(AM_CFLAGS)
+ ula200_CFLAGS =      @LIBFTDI_CFLAGS@ $(AM_CFLAGS)
+ xosd_CFLAGS =        @LIBXOSD_CFLAGS@ $(AM_CFLAGS)
+@@ -67,6 +68,7 @@
+ mx5000_LDADD =       @LIBMX5000@
+ NoritakeVFD_LDADD =  libbignum.a
+ picolcd_LDADD =      @LIBUSB_LIBS@ @LIBUSB_1_0_LIBS@ libLCD.a libbignum.a
++smclcd_LDADD =   @LIBUSB_1_0_LIBS@ libLCD.a libbignum.a
+ pyramid_LDADD =      libLCD.a libbignum.a
+ sdeclcd_LDADD =      libLCD.a libbignum.a
+ serialPOS_LDADD =    libbignum.a
+@@ -123,6 +125,7 @@
+ Olimex_MOD_LCD1x9_SOURCES =  lcd.h i2c.h i2c.c Olimex_MOD_LCD1x9.h Olimex_MOD_LCD1x9.c Olimex_MOD_LCD1x9_font.h
+ rawserial_SOURCES =  lcd.h rawserial.c rawserial.h
+ picolcd_SOURCES =    lcd.h picolcd.h picolcd.c
++smclcd_SOURCES = lcd.h lcd_lib.h adv_bignum.h smclcd.h smclcd.c
+ pyramid_SOURCES =    lcd.h pylcd.c pylcd.h
+ sdeclcd_SOURCES =    lcd.h sdeclcd.h sdeclcd.c lcd_lib.h adv_bignum.h port.h lpt-port.h timing.h
+ sed1330_SOURCES =    lcd.h sed1330.h sed1330.c port.h lpt-port.h timing.h

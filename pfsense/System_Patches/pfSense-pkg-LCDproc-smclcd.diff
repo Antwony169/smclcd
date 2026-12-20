@@ -1,0 +1,66 @@
+--- a/usr/local/pkg/lcdproc.inc
++++ b/usr/local/pkg/lcdproc.inc
+@@ -88,7 +88,8 @@
+ 	'ugen0.2' => 'USB COM port 1 alternate (/dev/ugen0.2)',
+ 	'ugen1.2' => 'USB COM port 2 alternate (/dev/ugen1.2)',
+ 	'ugen1.3' => 'USB COM port 3 alternate (/dev/ugen1.3)',
+-	'ugen2.2' => 'USB COM port 4 alternate (/dev/ugen2.2)'
++	'ugen2.2' => 'USB COM port 4 alternate (/dev/ugen2.2)',
++	'usb'     => 'USB, auto-detected by the driver (smclcd)'
+ ];
+ 
+ global $size_list;
+@@ -135,6 +136,7 @@
+ 	'serialVFD'    => 'serialVFD',
+ 	'shuttleVFD'   => 'shuttleVFD',
+ 	'sli'          => 'sli',
++	'smclcd'       => 'smclcd',
+ 	'stv5730'      => 'stv5730',
+ 	'SureElec'     => 'Sure Electronics',
+ 	't6963'        => 't6963',
+@@ -321,6 +323,10 @@
+ 	$lcdproc_screens_config = config_get_path('installedpackages/lcdprocscreens/config/0', []);
+ 
+ 	/* Since config is written before this file invoked, we don't need to read post data */
++	/* smclcd finds the panel by its USB ID; with COM port None the code below never starts LCDd */
++	if ($lcdproc_config['enable'] && ($lcdproc_config['driver'] == "smclcd") && ($lcdproc_config['comport'] == "none")) {
++		lcdproc_warn("Driver smclcd with COM port None: LCDd is not started. Set COM port to 'USB, auto-detected by the driver (smclcd)'.");
++	}
+ 	if ($lcdproc_config['enable'] && ($lcdproc_config['comport'] != "none")) {
+ 		switch ($lcdproc_config['comport']) {
+ 			case "com1":
+@@ -368,6 +374,10 @@
+ 			case "ugen2.2":
+ 				$realport = "/dev/ugen2.2";
+ 				break;
++			case "usb":
++				/* Driver finds the device by USB vendor/product ID */
++				$realport = "";
++				break;
+ 			default:
+ 				lcdproc_warn("The selected COM port is not valid!");
+ 				return;
+@@ -651,6 +661,10 @@
+ 			case "shuttleVFD":
+ 				$config_text .= "[{$lcdproc_config['driver']}]\n";
+ 				break;
++			case "smclcd":
++				/* Fixed 16x2 display; USB device is found by ID, no Device= needed */
++				$config_text .= "[{$lcdproc_config['driver']}]\n";
++				break;
+ 			case "SureElec":
+ 				$config_text .= "[{$lcdproc_config['driver']}]\n";
+ 				$config_text .= "driverpath =/usr/local/lib/lcdproc/\n";
+--- a/usr/local/www/packages/lcdproc/lcdproc.php
++++ b/usr/local/www/packages/lcdproc/lcdproc.php
+@@ -59,6 +59,10 @@
+ 	lcdproc_validate_list($input_errors, 'comport',                $comport_list,                'COM Port');
+ 	lcdproc_validate_list($input_errors, 'size',                   $size_list,                   'Display Size');
+ 	lcdproc_validate_list($input_errors, 'driver',                 $driver_list,                 'Driver');
++	/* smclcd finds the panel by its USB ID: only the USB entry starts LCDd for it */
++	if (($pconfig['driver'] ?? '') == 'smclcd' && ($pconfig['comport'] ?? '') != 'usb') {
++		$input_errors[] = gettext("The smclcd driver finds the panel by its USB ID: set COM port to 'USB, auto-detected by the driver (smclcd)'.");
++	}
+ 	lcdproc_validate_list($input_errors, 'connection_type',        $connection_type_list,        'Connection Type');
+ 	lcdproc_validate_list($input_errors, 'mtxorb_type',            $mtxorb_type_list,            'Display Type');
+ 	lcdproc_validate_list($input_errors, 'mtxorb_backlight_color', $mtxorb_backlight_color_list, 'Matrix Orbital Background Color');

@@ -1,0 +1,27 @@
+root = true
+
+[*]
+end_of_line = lf
+insert_final_newline = true
+charset = utf-8
+
+[*.{sh,bats}]
+indent_style = space
+indent_size = 2
+
+[pfsense/devd/smclcd-attach]
+indent_style = space
+indent_size = 2
+
+[*.{c,h}]
+# LCDproc style (tabs), the driver's documented convention
+indent_style = tab
+indent_size = 8
+
+[*.md]
+trim_trailing_whitespace = false
+
+# Patches: every byte (trailing spaces, tabs) is part of the change.
+[{*.diff,*.patch,lcdproc/port-files/patch-*,lcdproc/0.5.9-fixes/patch-*}]
+trim_trailing_whitespace = false
+insert_final_newline = false

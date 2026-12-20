@@ -1,0 +1,7 @@
+# Embedded firmware profile (c-systems-standards): BARR-C layout.
+BasedOnStyle: Microsoft
+ColumnLimit: 80
+InsertBraces: true
+IndentWidth: 4
+UseTab: Never
+AllowShortFunctionsOnASingleLine: None

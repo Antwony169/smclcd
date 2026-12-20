@@ -1,0 +1,6 @@
+Unity v2.6.0 (ThrowTheSwitch), MIT licence (LICENSE.txt), vendored unmodified:
+src/unity.c, src/unity.h, src/unity_internals.h.
+Source: https://github.com/ThrowTheSwitch/Unity/archive/refs/tags/v2.6.0.tar.gz
+Fetched 2026-12-12; sha256 of that tarball (as downloaded; GitHub archives are unsigned):
+aa4c9fb1ae5fc5242f914c65f3557e817e40cb37f04a31e5ff76d1ab89dbf674
+Third-party code: excluded from clang-format, cppcheck and the house rules.
