@@ -18,7 +18,7 @@ and hot-plug rules keep working, but reports its own names: "smclcd project", "s
 | `docs/HARDWARE.md` | pins, memory, timers, watchdog, bootloader |
 | `docs/MISRA-DEVIATIONS.md` | coding rules and how they are checked |
 
-How to install it: "Panel firmware" in the [main README](../README.md).
+How to install it: [Panel firmware](https://github.com/Antwony169/smclcd/wiki/Panel-firmware) in the wiki.
 
 ## Building
 

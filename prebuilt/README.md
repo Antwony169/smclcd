@@ -17,7 +17,7 @@ cd prebuilt && sha256sum -c SHA256SUMS      # Linux; on FreeBSD/pfSense compare 
 ```
 
 They are built only from this repository and the LCDproc 0.5.9 release, with the steps in the
-[main README](../README.md). On the build systems in the table, the same steps give the same `smclcd.so`, byte for byte.
+[wiki](https://github.com/Antwony169/smclcd/wiki/Building-from-source). On the build systems in the table, the same steps give the same `smclcd.so`, byte for byte.
 
 ## Source and license
 
