@@ -28,6 +28,10 @@ mkdir -p corpus && ./fuzz-driver -max_total_time=600 corpus
 Hot-plug helper and flash script: `sh tests/test-smclcd-attach.sh` and `sh tests/test-smclcd-flash.sh` from this
 repository (any POSIX shell).
 
+pfSense installer: `sh tests/test-install.sh` (modes, help, and the checked private copy of the bundle) and
+`sh tests/test-systempatches-log.sh` (where the System Patches helper logs; needs `php`). Run them as an ordinary
+user: they work in temporary folders and change nothing else.
+
 Flash helper, against a simulated bootloader, also from this repository:
 
 ```sh

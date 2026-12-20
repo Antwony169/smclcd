@@ -8,29 +8,30 @@ MCP-220-00095-0B) work with [LCDproc](https://github.com/lcdproc/lcdproc), on **
 - Works with the panel's original firmware; an optional [replacement firmware][firmware] adds brightness levels and a
   clock
 
-**Documentation: [the wiki][wiki].** Current version: 2.0.1 ([releases][releases]).
+**Documentation: [the wiki][wiki].** Current version: 2.0.2 ([releases][releases]).
 
 ## Install on pfSense
 
-Tested on pfSense CE 2.7.2. Details and an explanation of each step: [Install on pfSense][pfsense].
+Tested on pfSense CE 2.7.2 with a panel and on CE 2.9.2. Details, and how to install by hand: [Install on
+pfSense][pfsense].
 
 1. Install the **LCDproc** and **System Patches** packages.
-2. As root, in a shell:
+2. As root, in a shell (console option 8 or SSH), download the installer into a new folder only root can use, check it
+   and run it:
 
    ```sh
-   fetch -o - https://github.com/Antwony169/smclcd/archive/refs/tags/v2.0.1.tar.gz | tar xzf -
-   cd smclcd-2.0.1
-   install -m 755 prebuilt/freebsd-amd64/smclcd.so /usr/local/lib/lcdproc/smclcd.so
-   install -d -m 755 /usr/local/etc/devd
-   install -m 644 pfsense/devd/smclcd.conf /usr/local/etc/devd/
-   install -m 755 pfsense/devd/smclcd-attach /usr/local/libexec/
-   service devd restart
+   mkdir -m 700 /tmp/smclcd-2.0.2 && cd /tmp/smclcd-2.0.2
+   fetch https://github.com/Antwony169/smclcd/releases/download/v2.0.2/smclcd-pfsense-2.0.2.tar.gz
+   sha256 -c 5f06062091acc057bda0e0f30cee1e6af2f8f30b2d9f538391810d85062c2c7e smclcd-pfsense-2.0.2.tar.gz
+   tar xzf smclcd-pfsense-2.0.2.tar.gz
+   sh smclcd-pfsense-2.0.2/install.sh
    ```
 
-3. In **System > Patches**, add `pfsense/System_Patches/pfSense-pkg-LCDproc-smclcd.diff` (Path Strip Count 1, Base
-   Directory `/`, Auto Apply), save and apply it.
-4. Unplug the panel and plug it in again. In **Services > LCDproc**, enable LCDproc with COM port "USB, auto-detected by
-   the driver (smclcd)", driver `smclcd` and 2 rows 16 columns.
+   `sha256 -c` must not say `[ Failed ]` (the same hash is on the [release page][release]). The installer puts the
+   driver, the hot-plug helper and the firmware tools in place and adds the driver to the LCDproc page through System
+   Patches. `--dry-run` shows what it would change; `--uninstall` removes it all.
+3. In **Services > LCDproc**, enable LCDproc with COM port "USB, auto-detected by the driver (smclcd)", driver `smclcd`
+   and 2 rows 16 columns.
 
 ## Install on Linux
 
@@ -39,8 +40,8 @@ Ready built for Ubuntu 24.04 (amd64). Details: [Install on Linux][linux]. Other 
 ```sh
 sudo -i
 apt install lcdproc
-curl -L https://github.com/Antwony169/smclcd/archive/refs/tags/v2.0.1.tar.gz | tar xz
-cd smclcd-2.0.1
+curl -L https://github.com/Antwony169/smclcd/archive/refs/tags/v2.0.2.tar.gz | tar xz
+cd smclcd-2.0.2
 install -m 644 prebuilt/linux-amd64/smclcd.so /usr/lib/x86_64-linux-gnu/lcdproc/smclcd.so
 install -m 644 linux/udev/60-smclcd.rules /etc/udev/rules.d/
 udevadm control --reload
@@ -73,5 +74,6 @@ this works with: this project is not affiliated with or endorsed by Super Micro 
 [build]: https://github.com/Antwony169/smclcd/wiki/Building-from-source
 [origin]: https://github.com/Antwony169/smclcd/wiki/Testing-and-security#where-the-code-comes-from
 [releases]: https://github.com/Antwony169/smclcd/releases
+[release]: https://github.com/Antwony169/smclcd/releases/tag/v2.0.2
 [issues]: https://github.com/Antwony169/smclcd/issues
 [security]: https://github.com/Antwony169/smclcd/security

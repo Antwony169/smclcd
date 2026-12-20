@@ -10,6 +10,9 @@
 # scratch directory, so nothing on the machine is touched and no root is needed.
 # Exit status 0 if every check passes, 1 if any fails, 2 if it cannot run.
 
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (c) 2026 Tony Bowers <tony@bowerssystems.net>
+
 #######################################
 # Purpose:      Run every helper test under the given shell and report.
 # Arguments:    $@ - the command line (see the top).
