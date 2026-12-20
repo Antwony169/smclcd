@@ -1,0 +1,4 @@
+d40688f647f96f74e5b38a332de7253f1368ab0b01581fc59cefdb0f08289e27  freebsd-amd64/smclcd-dfu
+3ad8ef1da2892938d09fd53628bccd06a8655ef6f95d9f972bde0f75853e0410  freebsd-amd64/smclcd.so
+1a9343fc1820258f7c863a1daedbc556ed415fecdb3d63bb796469c1f9b77ae8  linux-amd64/smclcd-dfu
+b74c18d33540fe2dac1416f21a3716ed0a7fd16ceff688b37eac3ecab484a12a  linux-amd64/smclcd.so

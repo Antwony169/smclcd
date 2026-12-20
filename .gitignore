@@ -5,3 +5,4 @@
 /smclcd-dfu
 *.o
 *.so
+!/prebuilt/**

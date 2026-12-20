@@ -12,11 +12,12 @@ Version **2.0.1**.
 | File | What |
 |---|---|
 | `driver/smclcd.c`, `driver/smclcd.h` | the LCDd driver (LCDproc 0.5.9 driver API, libusb-1.0) |
+| `prebuilt/` | the driver and the flash helper, ready built for pfSense CE and Ubuntu 24.04 (amd64) |
 | `pfsense/System_Patches/pfSense-pkg-LCDproc-smclcd.diff` | patch for pfSense-pkg-LCDproc: adds the `smclcd` driver and a "USB, auto-detected by the driver (smclcd)" COM port |
 | `pfsense/devd/smclcd.conf`, `pfsense/devd/smclcd-attach` | FreeBSD/pfSense hot-plug rule and helper: a replugged panel works again without restarting LCDproc |
 | `linux/udev/60-smclcd.rules` | Linux hot-plug rule: the same for LCDd running as an unprivileged user on Linux |
-| `lcdproc/port-files/` | patches that add the driver to LCDproc 0.5.9's build (FreeBSD/pfSense: next to the `sysutils/lcdproc` port's own patches) |
-| `lcdproc/0.5.9-fixes/` | two build fixes for the plain LCDproc 0.5.9 release (Linux; the FreeBSD port already carries equivalents) |
+| `lcdproc/port-files/` | patches that add the driver to LCDproc 0.5.9's build (they also fit the FreeBSD/pfSense `sysutils/lcdproc` port) |
+| `lcdproc/0.5.9-fixes/` | two build fixes for the plain LCDproc 0.5.9 release (the FreeBSD port already carries equivalents) |
 | `lcdproc/master/lcdproc-master.patch` | the driver and its build files for LCDproc's development tree (git master) |
 | `firmware/` | optional replacement firmware 2.0.1 for the panel: the image, its source and unit tests |
 | `tools/smclcd-flash.sh`, `tools/smclcd-dfu.c` | back up, write and restore the panel's firmware over USB |
@@ -53,8 +54,22 @@ The patch fits pfSense-pkg-LCDproc 0.12_1 (pfSense CE 2.7.2) and 0.12.4 (pfSense
 After an update of the LCDproc package, the patch is re-applied at the next boot (Auto Apply), or at once
 with **Apply** in System Patches.
 
-The driver module itself (`smclcd.so` in `/usr/local/lib/lcdproc/`) has to be built for the system's
-LCDproc version: see "Building the driver".
+The driver itself is installed separately, see the next section. Do that first: LCDd cannot start without it.
+
+## Installing the driver
+
+LCDproc 0.5.9 has to be installed already (on pfSense: the LCDproc package). As root, from this directory:
+
+```sh
+# pfSense CE 2.7.2 or 2.9.2
+install -m 755 prebuilt/freebsd-amd64/smclcd.so /usr/local/lib/lcdproc/smclcd.so
+# Ubuntu 24.04
+install -m 644 prebuilt/linux-amd64/smclcd.so /usr/lib/x86_64-linux-gnu/lcdproc/smclcd.so
+```
+
+On pfSense, choose the driver in Services > LCDproc (above). On Linux, set `Driver=smclcd` in `/etc/LCDd.conf`
+and restart LCDd. Then install the hot-plug files for your system (below). Checksums and the source of these
+files: [prebuilt/README.md](prebuilt/README.md). For other systems: "Building the driver".
 
 ## FreeBSD/pfSense: hot-plug helper
 
@@ -103,19 +118,12 @@ clock while LCDd is not running. The driver works without it.
 - It is written for modules with the Atmel AT89C5130A (board FP-LCD-M1) and refuses any other chip. Flashing is at
   your own risk; there is no warranty.
 
-Build the helper (pfSense has no compiler: build it on FreeBSD and copy it over):
-
-```sh
-cc -O2 -Wall -Wextra -o smclcd-dfu tools/smclcd-dfu.c -lusb                                          # FreeBSD
-cc -O2 -Wall -Wextra -o smclcd-dfu tools/smclcd-dfu.c $(pkg-config --cflags --libs libusb-1.0)      # Linux
-```
-
-Install, as root:
+Install, as root (pfSense shown; on Linux use `prebuilt/linux-amd64/smclcd-dfu`):
 
 ```sh
 install -d -m 755 /usr/local/libexec /usr/local/share/smclcd
 install -m 700 tools/smclcd-flash.sh /usr/local/sbin/smclcd-flash
-install -m 700 smclcd-dfu /usr/local/libexec/smclcd-dfu
+install -m 700 prebuilt/freebsd-amd64/smclcd-dfu /usr/local/libexec/smclcd-dfu
 install -m 644 firmware/smclcd-fw-2.0.1.hex /usr/local/share/smclcd/firmware.hex
 ```
 
@@ -130,16 +138,16 @@ smclcd-flash restore            # put the original firmware back from the backup
 
 ## Building the driver
 
-The driver is built inside LCDproc's source tree. Start from the LCDproc 0.5.9 release tarball
+Only needed for other systems than those in `prebuilt/`. The driver is built inside LCDproc's source tree. Start from the LCDproc 0.5.9 release tarball
 (`lcdproc-0.5.9.tar.gz` from the [v0.5.9 release](https://github.com/lcdproc/lcdproc/releases/tag/v0.5.9),
 sha256 `d48a915496c96ff775b377d2222de3150ae5172bfb84a6ec9f9ceab962f97b83`). Build tools: a C compiler,
 autoconf, automake, pkg-config and libusb-1.0 (on FreeBSD libusb is part of the base system).
 
 ```sh
 tar xzf lcdproc-0.5.9.tar.gz && cd lcdproc-0.5.9
-# FreeBSD/pfSense: first the sysutils/lcdproc port's own patches (files/patch-*), then:
-# Linux: first ../smclcd/lcdproc/0.5.9-fixes/patch-*, then:
-for p in ../smclcd/lcdproc/port-files/patch-smclcd-*; do patch -p0 < "$p"; done
+for p in ../smclcd/lcdproc/0.5.9-fixes/patch-* ../smclcd/lcdproc/port-files/patch-smclcd-*; do
+  patch -p0 < "$p"
+done
 cp ../smclcd/driver/smclcd.c ../smclcd/driver/smclcd.h server/drivers/
 autoreconf -fi
 ./configure --enable-drivers=smclcd --enable-libusb-1-0 --disable-libusb
@@ -147,8 +155,13 @@ make
 # the module: server/drivers/smclcd.so
 ```
 
-For pfSense, build on FreeBSD for the pfSense release's FreeBSD version or later, and copy `smclcd.so` to
-`/usr/local/lib/lcdproc/`.
+The steps are the same on FreeBSD and Linux. pfSense has no compiler: build on FreeBSD and copy the file over. The
+flash helper is one file:
+
+```sh
+cc -O2 -Wall -Wextra -o smclcd-dfu tools/smclcd-dfu.c -lusb                                      # FreeBSD
+cc -O2 -Wall -Wextra -o smclcd-dfu tools/smclcd-dfu.c $(pkg-config --cflags --libs libusb-1.0)  # Linux
+```
 
 For LCDproc's development tree, `git apply lcdproc/master/lcdproc-master.patch` adds the driver, its build
 entries, its `LCDd.conf` section and its documentation in one step; then build as usual.
@@ -201,6 +214,7 @@ Firmware: `make test` in `firmware/` (needs gcc).
   FreeBSD 15 and Ubuntu 24.04.
 - pfSense CE 2.7.2 (LCDproc 0.12_1): patch applied with System Patches, LCDd running the driver, Save
   validation. LCDproc 0.12.4: the patch applies cleanly and the patched files pass `php -l`.
+- pfSense CE 2.9.2 (LCDproc 0.12.4): LCDd runs with the prebuilt driver; not yet tried there with a panel.
 - Hot-plug helper: unit tests (`tests/test-smclcd-attach.sh`, run without root: malformed device names,
   usage errors, dry run, the device-node change, the HID-driver detach) under FreeBSD sh, dash and bash; run
   on pfSense CE 2.7.2 with the panel (a physical replug: devd ran it and LCDd reconnected).
